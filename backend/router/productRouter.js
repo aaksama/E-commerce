@@ -1,10 +1,12 @@
-const express = require('express');
-const upload = require('../config/multerConfig');
-const authmiddleware = require('../middleware/auth.middleware')
-const productController = require('../controller/productController')
+const express=require('express')
+const upload=require('../config/multerConfig')
+const authMiddlewares=require('../middleware/auth.middleware')
+const productController=require('../controller/productController')
 
-const router = express.Router();
+const router=express.Router()
 
-router.post("/create",upload.single('image'),authmiddleware.userMiddleware, productController.productCreateController );
+router.post('/create',upload.single('image'),authMiddlewares.authMiddleware,productController.productUpload)
 
-module.exports = router;
+router.get('/getAllProduct',productController.getProduct)
+
+module.exports=router

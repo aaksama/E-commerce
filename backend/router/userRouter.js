@@ -1,14 +1,15 @@
-const express = require('express');
-const authController = require("../controller/authController.js")
-const upload = require("../config/multerConfig.js")
-const authMiddleware = require("../middleware/auth.middleware")
+const express=require('express')
+const authController=require('../controller/authController')
+const upload=require('../config/multerConfig')
+const authMiddlewares=require('../middleware/auth.middleware')
 
-const router = express.Router();
+const router=express.Router()
 
-router.post('/post', upload.none(),authController.userRegister);
+router.post('/post', upload.none(),authController.registerUser)
 
-router.post('/login', upload.none(),authController.userLogin);
+router.post('/login',upload.none(),authController.loginUser)
 
-router.route("/getUserData").get(authMiddleware.userMiddleware, authController.getUserDetails);
+router.get('/getUserData',authMiddlewares.authMiddleware,authController.getUserDetails)
 
-module.exports = router;
+
+module.exports=router

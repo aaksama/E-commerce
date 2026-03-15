@@ -1,30 +1,24 @@
-const cloudinary = require("cloudinary").v2;
-const fs = require("fs");
+const cloudinary=require('cloudinary').v2
+const fs=require('fs')
 
-
-cloudinary.config({ 
+cloudinary.config({
     cloud_name: process.env.CLOUDNAME_CLOUD_NAME, 
     api_key: process.env.CLOUDNAME_API_KEY,
     api_secret: process.env.CLOUDNAME_SECRET_KEY
-});
+})
 
-async function uploadOnCloudinary(filePath) {
+async function uploadOnCloudinary(filepath) {
     try {
-        const uploadResult = await cloudinary.uploader.upload(filePath);
-
-       
-        fs.unlinkSync(filePath);
-
-        return uploadResult.secure_url;
-
+        const uploadResult=await cloudinary.uploader.upload(filepath);
+        console.log(uploadResult)
+        fs.unlinkSync(filepath)
+        return uploadResult.secure_url
     } catch (error) {
-
-        if (fs.existsSync(filePath)) {
-            fs.unlinkSync(filePath);
+        if(fs.existsSync){
+            fs.unlinkSync(filepath)
         }
-
-        throw new Error("Cloudinary Upload Failed");
     }
+    throw new Error('Cloudinary Uplaod failed')
 }
 
-module.exports = uploadOnCloudinary;
+module.exports=uploadOnCloudinary

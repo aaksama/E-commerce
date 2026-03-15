@@ -1,36 +1,34 @@
-const jwt = require("jsonwebtoken")
-
-const userModal = require("../modal/userModal")
-
-const userMiddleware = async (req, res, next) => {
-    try{
-        const token = req.cookies.token;
-
+const jwt=require('jsonwebtoken')
+const userModel=require('../modal/userModal')
+async function authMiddleware(req,res,next) {
+    try {
+        console.log("call vako xa");
+        const token=req.cookies.token
         if(!token){
-            return res.status(401).json({message : "token not found"});
+            res.status(401).json({
+                message:'Unathorized,token is missing'
+            })
         }
-
-
-        const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
-        console.log(decoded);
- 
-        const userId = decoded.userId;
-
+        const decoded=jwt.verify(token,process.env.JWT_SECRET_KEY)
+        const userId=decoded.userId
+        console.log(userId)
         if(userId){
-            const userData = await userModal.findOne({ _id: userId}, "-password");
-            console.log(userData);
-            if (userData) {
-                req.isUser = userData;
-                return next();
+            const userData=await userModel.findOne({_id:userId},"-password")
+            console.log(userData)
+            if(userData){
+                req.isUser=userData
+                return next()
             }
-            return res.status(404).json({message: "user nai vetiyana"});
+             res.status(404).json({
+                message:'User not found'
+            })
         }
-        return res.status(404).json({mesagae: "Invalid user Access tried"});
-        
-    }catch (error){
-        console.log("error",error)
+         res.status(404).json({
+            message:'User is not access'
+        })
+    } catch (error) {
+        console.log('Internal server error',error)
     }
     
 }
-
-module.exports = {userMiddleware}
+module.exports={authMiddleware}

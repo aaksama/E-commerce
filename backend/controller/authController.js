@@ -1,78 +1,86 @@
-const userModal = require('../modal/userModal')
-const bcrypt = require('bcryptjs');
+const userModel = require("../modal/userModal.js");
+const bcrypt = require("bcryptjs");
+async function registerUser(req, res) {
+  try {
+    const { name, email, phone, password } = req.body;
 
-const userRegister = async (req,res) => {
-    try{
-        console.log(req.body);
-         const{name,phone,password}=req.body;
-         const isPresent = await userModal.findOne({phone});
-        if (isPresent) {
-            return res.status(403).json({ message: "user already exists"});
-        }    
-        const newUser = await userModal.create({
-            name,
-            phone,
-            password
-        })
-        console.log("Aayo")
-
-        await newUser.save();
-        console.log("Aayo")
-
-        const token = await newUser.generateToken();
-        console.log(token);
-
-        res.cookie("token", token,{
-            httpOnly: true,
-            sameSite: 'strict'
-        })
-
-         return res.status(201).json({message:"login successfully!", token})
-
-
-         
-     } catch(error){
-        console.log("internal Server Error",error);
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        message: "Name, email, and password are required",
+      });
     }
+
+    const isUserAlreadyExists = await userModel.findOne({ email: email });
+    if (isUserAlreadyExists) {
+      return res.status(409).json({
+        message: "Email already exists",
+      });
+    }
+    const newUser = await userModel.create({
+      name,
+      email,
+      phone,
+      password,
+    });
+    // await newUser.save();
+    const token = await newUser.generateToken();
+    console.log(token);
+    res.cookie("token", token, {
+      httpOnly: true,
+      sameSite: "strict",
+    });
+    return res.status(201).json({
+      message: "Register successfully",
+    });
+  } catch (error) {
+    console.log("Inetrnal Error", error);
+    res.status(500).json({ message: "Server Error" });
+  }
 }
 
-const userLogin = async (req,res) => {
-    try{
-        console.log(req.body)
-         const{email,password}=req.body;
-         const isPresent = await userModal.findOne({email: email});
-        if (!isPresent) {
-            return res.status(404).json("user doesnot exists")
-           
-        }    
-        const match = await bcrypt.compare(password, isPresent.password)
-        if(!match){
-            return res.status(400).json("invalid credentials")
+async function loginUser(req, res) {
+  try {
+    const { email, password } = req.body;
+    const isUserAlreadyExists = await userModel.findOne({ email: email });
+    if (isUserAlreadyExists) {
+      const isValidPassword = await bcrypt.compare(
+        password,
+        isUserAlreadyExists.password,
+      );
+      const token = await isUserAlreadyExists.generateToken();
+      console.log(token);
+      res.cookie("token", token, {
+        httpOnly: true,
+        sameSite: "strict",
+      });
+      if (isValidPassword) {
+        return res.status(200).json({
+          message: "Login Sucessfully",
+          isUserAlreadyExists,
+        });
+      }
 
-        }
-        const token = await isPresent.generateToken()
-        console.log(token);
-
-        res.cookie("token", token,{
-            httpOnly: true,
-            sameSite: 'strict'
-        })
-
-         return res.status(200).json({message:"login successfully!", token, isPresent})
-     } catch(error){
-        console.log("internal Server Error",error);
+      return res.status(401).json({
+        message: "Invalid Credentials",
+      });
     }
+  } catch (error) {
+    console.log("Inetrnal Error", error);
+    res.status(500).json({ message: "Server Error" });
+  }
 }
 
-async function getUserDetails(req, res){
-    try{
-        console.log("hello")
-        console.log(req.isUser)
-        return res.status(200).json({messaga: "user fetched", user:req.isUser})
-    }catch(error){
-        console.log("Internal server error", error)
-
-    }
+async function getUserDetails(req,res) {
+  try {
+    console.log('Hello')
+    // console.log(req.isUser)
+    res.status(200).json({
+      message:'User fetched sucessfully',
+      user:req.isUser
+    })
+  } catch (error) {
+    console.log('Internal Server error',error)
+  }
 }
 
-module.exports = { userRegister, userLogin, getUserDetails };
+module.exports = { registerUser, loginUser,getUserDetails };
