@@ -9,15 +9,14 @@ async function authMiddleware(req,res,next) {
                 message:'Unathorized,token is missing'
             })
         }
+        console.log(token)
         const decoded=jwt.verify(token,process.env.JWT_SECRET_KEY)
         const userId=decoded.userId
-        console.log(userId)
-        if(userId){
+         if(userId){
             const userData=await userModel.findOne({_id:userId},"-password")
-            console.log(userData)
-            if(userData){
-                req.isUser=userData
-                return next()
+             if(userData){
+                req.isUser=userData;
+                 return next()
             }
              res.status(404).json({
                 message:'User not found'

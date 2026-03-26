@@ -1,4 +1,5 @@
 export const createOrder=async({cart})=>{
+    console.log(cart);
     try {
         const response=await fetch('http://localhost:3000/api/order/createOrder',{
             method:'POST',

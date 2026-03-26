@@ -8,7 +8,7 @@ const Product = () => {
   const [cart, setCart] = useState([])
 
   const createMutation=useMutation({
-    mutationFn:(cart)=>createOrder({cart}),
+    mutationFn:({cart})=>createOrder({cart}),
     onSuccess:(data)=>{
       setCart([])
     },
@@ -39,7 +39,9 @@ const Product = () => {
   }
 
   const handleOrder=()=>{
-    createMutation.mutate(cart)
+    event.preventDefault();
+    console.log("Hello")
+    createMutation.mutate({cart})
   }
 
   return (
